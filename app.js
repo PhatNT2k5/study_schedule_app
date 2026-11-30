@@ -132,7 +132,7 @@ function renderNext() {
   const n = Date.now(); const up = R.filter(r => r.t1 > n);
   if (!up.length) {
     nextItem = null;
-    $('pet').classList.add('sleep'); $('nBar').style.width = '0';
+    setSleep(true); $('nBar').style.width = '0';
     $('nFacts').innerHTML = ''; $('nThen').innerHTML = '';
     if (!DATA) {
       $('nTab').innerHTML = 'CHƯA CÓ DỮ LIỆU <span>///</span>'; $('nCode').textContent = 'NO DATA'; $('nName').textContent = 'Thiết bị này chưa có thời khóa biểu.';
@@ -142,7 +142,7 @@ function renderNext() {
     }
     return;
   }
-  $('pet').classList.remove('sleep');
+  setSleep(false);
   const r = nextItem = up[0]; const live = r.t0 <= n;
   $('nTab').innerHTML = (live ? 'ĐANG DIỄN RA' : r.x ? 'LỊCH THI TIẾP THEO' : 'BUỔI HỌC TIẾP THEO') + ' <span>///</span>';
   $('nCode').textContent = r.c;
@@ -346,6 +346,68 @@ let deferred = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
 $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('installBtn').hidden = true; };
 window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+
+/* ---------- Linh vật mèo-ma ---------- */
+const petEl = $('ret'), petBody = $('petBody'), eyesEl = $('eyes'), bubble = $('bubble');
+let sleeping = false, mood = '', petIdx = 0, clicks = [], bubbleTimer, moodTimer, blinkTimer;
+function setSleep(on) { sleeping = on; $('pet').classList.toggle('sleep', on); if (!mood) eyesEl.classList.toggle('sleep', on); }
+function setMood(m, ms) {
+  clearTimeout(moodTimer); mood = m;
+  eyesEl.classList.remove('happy', 'dizzy', 'sleep', 'blink'); if (m) eyesEl.classList.add(m);
+  moodTimer = setTimeout(() => { mood = ''; eyesEl.classList.remove('happy', 'dizzy'); if (sleeping) eyesEl.classList.add('sleep'); }, ms);
+}
+function play(cls) { petBody.classList.remove('boing', 'spin', 'shake'); void petBody.getBBox(); petBody.classList.add(cls); }
+petBody.addEventListener('animationend', () => petBody.classList.remove('boing', 'spin', 'shake'));
+function say(text, tag) {
+  bubble.innerHTML = '<small>' + esc(tag || 'MEO //') + '</small>' + esc(text); bubble.hidden = false;
+  bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { bubble.hidden = true; }, 3200);
+}
+function petLines() {
+  const n = Date.now();
+  if (!DATA) return ['Chưa có lịch gì hết… bấm Cập nhật cho mình đi!', 'Mình đói dữ liệu quá.', 'Zzz… gọi mình khi có lịch nha.'];
+  const L = [];
+  const nx = nextItem;
+  if (nx) {
+    if (nx.t0 <= n) L.push('Đang ' + (nx.x ? 'thi ' : 'học ') + nx.c + ' đó, tập trung nha!');
+    else {
+      const mins = Math.round((nx.t0 - n) / 6e4);
+      if (mins <= 90) L.push('Còn ' + mins + ' phút nữa là ' + (nx.x ? 'thi ' : 'vào ') + nx.c + (nx.r ? ', phòng ' + nx.r : '') + '. Đi thôi!');
+      else L.push('Buổi tới: ' + nx.c + ' lúc ' + nx.a + ', ' + rel(nx.d).toLowerCase() + '.');
+    }
+  } else L.push('Hết lịch đã lưu rồi. Cập nhật để xem lịch mới nha.');
+  const td = today(); const left = R.filter(r => r.d === td && r.t1 > n).length;
+  L.push(left ? 'Hôm nay còn ' + left + ' buổi nữa.' : 'Hôm nay hết lịch rồi, nghỉ ngơi thôi!');
+  const ex = R.find(r => r.x && r.t0 > n);
+  if (ex) { const dd = Math.ceil((ex.t0 - n) / 864e5); L.push(dd <= 1 ? 'Sắp thi ' + ex.c + ' rồi đó, ôn bài chưa?' : 'Còn ' + dd + ' ngày nữa thi ' + ex.c + '.'); }
+  if (n - DATA.at > 3 * 864e5) L.push('Lịch lấy từ ' + fmtAt(DATA.at).slice(6) + ' rồi, cập nhật lại nha.');
+  L.push('Meo~', 'Boo! Có giật mình không?', 'Chạm nhẹ thôi mà.');
+  return L;
+}
+function petTap() {
+  const n = Date.now(); clicks = clicks.filter(t => n - t < 2000); clicks.push(n);
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  if (clicks.length >= 5) { clicks = []; play('spin'); setMood('dizzy', 1600); say('Chóng mặt quá… đừng xoay mình nữa!', 'ERROR //'); return; }
+  if (sleeping) { play('shake'); setMood('happy', 1400); }
+  else { play('boing'); setMood('happy', 1200); }
+  const L = petLines(); say(L[petIdx++ % L.length]);
+}
+petEl.addEventListener('click', petTap);
+petEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); petTap(); } });
+(function blinkLoop() {
+  blinkTimer = setTimeout(() => {
+    if (!mood && !sleeping && !document.hidden) { eyesEl.classList.add('blink'); setTimeout(() => eyesEl.classList.remove('blink'), 140); if (Math.random() < .25) setTimeout(() => { eyesEl.classList.add('blink'); setTimeout(() => eyesEl.classList.remove('blink'), 120); }, 260); }
+    blinkLoop();
+  }, 2500 + Math.random() * 3500);
+})();
+window.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || sleeping) return;
+  const r = petEl.getBoundingClientRect(); if (!r.width) return;
+  const cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+  const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * 1.6))), dy = Math.max(-1, Math.min(1, (e.clientY - cy) / (r.height * 1.6)));
+  eyesEl.style.transform = 'translate(' + (dx * 4).toFixed(2) + 'px,' + (dy * 3).toFixed(2) + 'px)';
+}, { passive: true });
+document.addEventListener('pointerleave', () => { eyesEl.style.transform = ''; });
 
 function renderAll() { renderHeader(); renderNext(); renderWeekbar(); renderCal(); renderMob(); renderStatus(); }
 

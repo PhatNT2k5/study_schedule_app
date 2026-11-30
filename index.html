@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#eeeeec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/v2-favicon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/v2-apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
@@ -50,13 +50,21 @@
       </div>
       <div class="nviz">
         <div class="nsess"><span class="px">NEXT SESSION</span><span class="bar"><i id="nBar"></i></span></div>
-        <svg class="ret" viewBox="0 0 260 260" aria-hidden="true">
+        <svg class="ret" id="ret" viewBox="0 0 260 260" role="button" tabindex="0" aria-label="Chạm vào bé mèo-ma">
                     <g fill="none" stroke="currentColor" stroke-width="1"><circle cx="130" cy="130" r="124" opacity=".5"/><circle cx="130" cy="130" r="102" opacity=".7"/><circle cx="130" cy="130" r="84" stroke-dasharray="3 6"/><path d="M0 130H44M216 130H260" stroke-dasharray="5 5"/></g>
           <g id="rticks" stroke="currentColor" stroke-width="2"></g>
           <g fill="none" stroke="var(--ink)" stroke-width="5"><path d="M52 74V52H74M186 52H208V74M52 186V208H74M186 208H208V186"/></g>
           <g fill="none" stroke="var(--ink)" stroke-width="1.5"><rect x="38" y="84" width="10" height="10"/><path d="M38 84l10 10M48 84l-10 10"/><rect x="212" y="84" width="10" height="10"/><path d="M212 84l10 10M222 84l-10 10"/><rect x="38" y="168" width="10" height="10"/><path d="M38 168l10 10M48 168l-10 10"/><rect x="212" y="168" width="10" height="10"/><path d="M212 168l10 10M222 168l-10 10"/></g>
-          <image class="pet" id="pet" href="icons/pet.png" x="68" y="56" width="124" height="150.7" preserveAspectRatio="xMidYMid meet"/>
+          <g class="pet" id="pet"><g class="petbody" id="petBody">
+            <image href="icons/pet-base.png" x="68" y="56" width="124" height="150.66"/>
+            <g class="eyes" id="eyes" fill="#ececec" stroke="#ececec" stroke-width="3" stroke-linecap="round">
+              <g class="eopen" stroke="none"><rect x="105.2" y="106.5" width="9.4" height="22" rx="4.7"/><rect x="146.7" y="106.5" width="9.4" height="22" rx="4.7"/></g>
+              <path class="ehappy" fill="none" d="M104.6 121q5.3-9.5 10.6 0M146.1 121q5.3-9.5 10.6 0"/>
+              <path class="edizzy" fill="none" d="M105.4 112.5l8.6 8.6M114 112.5l-8.6 8.6M146.9 112.5l8.6 8.6M155.5 112.5l-8.6 8.6"/>
+            </g>
+          </g></g>
         </svg>
+        <div class="bubble" id="bubble" role="status" hidden></div>
         <div class="wdots" id="wdots" role="group" aria-label="Chọn tuần"></div>
       </div>
     </div>
