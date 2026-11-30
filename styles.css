@@ -260,12 +260,6 @@ dialog.upd::backdrop{background:color-mix(in srgb,var(--bg) 70%,transparent);bac
 /* mascot interactions */
 .petbody{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .ret:hover .petbody{transform:scale(1.05) rotate(-3deg)}
-.petbody.boing{animation:boing .75s cubic-bezier(.3,1.4,.5,1)}
-.petbody.spin{animation:spin 1s ease-in-out}
-.petbody.shake{animation:shake .5s ease-in-out}
-@keyframes boing{0%{transform:scale(1)}14%{transform:scale(1.14,.8)}34%{transform:translateY(-20px) scale(.9,1.12)}56%{transform:translateY(0) scale(1.1,.88)}74%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
-@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(.85)}100%{transform:rotate(360deg) scale(1)}}
-@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 .eyes{transition:transform .18s ease-out}
 .eopen{transform-box:fill-box;transform-origin:50% 50%;transition:transform .09s}
 .ehappy,.edizzy{display:none}
@@ -274,9 +268,8 @@ dialog.upd::backdrop{background:color-mix(in srgb,var(--bg) 70%,transparent);bac
 .eyes.happy .ehappy,.eyes.dizzy .edizzy{display:inline}
 .pet.sleep{opacity:.5;filter:grayscale(1)}
 .nviz{position:relative}
-.bubble{position:absolute;z-index:4;top:30%;right:74%;width:max-content;max-width:min(240px,60vw);background:var(--surf);color:var(--ink);border:1.5px solid var(--ink);padding:8px 12px;font:600 14px/1.35 'Be Vietnam Pro',sans-serif;box-shadow:4px 4px 0 var(--ink);animation:pop .22s cubic-bezier(.3,1.6,.5,1)}
+.bubble{position:absolute;z-index:4;top:30%;right:74%;width:max-content;max-width:min(240px,60vw);background:var(--surf);color:var(--ink);border:1.5px solid var(--ink);padding:8px 12px;font:600 14px/1.35 'Be Vietnam Pro',sans-serif;box-shadow:4px 4px 0 var(--ink)}
 .bubble::after{content:"";position:absolute;right:-9px;top:14px;width:14px;height:14px;background:var(--surf);border-right:1.5px solid var(--ink);border-top:1.5px solid var(--ink);transform:rotate(45deg)}
 .bubble small{display:block;font:400 13px 'Silkscreen','JetBrains Mono',monospace;color:var(--mute);margin-bottom:2px}
-@keyframes pop{from{transform:scale(.6) translateX(20px);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:599px){.bubble{top:8px;right:92%;max-width:min(210px,62vw)}}
-@media(prefers-reduced-motion:reduce){.petbody.boing,.petbody.spin,.petbody.shake,.bubble{animation:none}.ret:hover .petbody{transform:none}}
+

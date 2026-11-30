@@ -1,6 +1,6 @@
 /* Service worker: app chạy được khi không có mạng.
    Tăng VERSION mỗi khi sửa giao diện để người dùng nhận bản mới. */
-const VERSION = 'tkb-v4';
+const VERSION = 'tkb-v5';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/v2-favicon-48.png', 'icons/pet-base.png', 'icons/v2-icon-192.png', 'icons/v2-icon-512.png', 'vendor/qrcode.js'];
 
 self.addEventListener('install', e => {
@@ -33,10 +33,6 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* Tệp tĩnh: dùng bản đã lưu, cập nhật ngầm */
-  e.respondWith(caches.open(VERSION).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  /* Tệp của app: ưu tiên mạng để luôn đúng bản mới nhất, mất mạng thì dùng bản đã lưu */
+  e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
 });

@@ -356,11 +356,22 @@ function setMood(m, ms) {
   eyesEl.classList.remove('happy', 'dizzy', 'sleep', 'blink'); if (m) eyesEl.classList.add(m);
   moodTimer = setTimeout(() => { mood = ''; eyesEl.classList.remove('happy', 'dizzy'); if (sleeping) eyesEl.classList.add('sleep'); }, ms);
 }
-function play(cls) { petBody.classList.remove('boing', 'spin', 'shake'); void petBody.getBBox(); petBody.classList.add(cls); }
-petBody.addEventListener('animationend', () => petBody.classList.remove('boing', 'spin', 'shake'));
+/* Hoạt ảnh khi bấm dùng Web Animations API: chạy chắc chắn, không phụ thuộc CSS đã lưu cache */
+const PET_ANIM = {
+  boing: [[{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.16,.8)', offset: .14 }, { transform: 'translateY(-22px) scale(.88,1.14)', offset: .36 }, { transform: 'translateY(0) scale(1.12,.86)', offset: .58 }, { transform: 'translateY(0) scale(.96,1.05)', offset: .76 }, { transform: 'translateY(0) scale(1,1)' }], 760, 'ease-out'],
+  spin: [[{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(200deg) scale(.82)', offset: .5 }, { transform: 'rotate(360deg) scale(1)' }], 1000, 'ease-in-out'],
+  shake: [[{ transform: 'rotate(0deg)' }, { transform: 'rotate(-10deg)', offset: .2 }, { transform: 'rotate(9deg)', offset: .4 }, { transform: 'rotate(-6deg)', offset: .6 }, { transform: 'rotate(3deg)', offset: .8 }, { transform: 'rotate(0deg)' }], 520, 'ease-in-out']
+};
+let petAnim = null;
+function play(name) {
+  const a = PET_ANIM[name]; if (!a || !petBody.animate) return;
+  petBody.style.transformBox = 'fill-box'; petBody.style.transformOrigin = '50% 100%';
+  if (petAnim) petAnim.cancel();
+  petAnim = petBody.animate(a[0], { duration: a[1], easing: a[2] });
+}
 function say(text, tag) {
   bubble.innerHTML = '<small>' + esc(tag || 'MEO //') + '</small>' + esc(text); bubble.hidden = false;
-  bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
+  if (bubble.animate) bubble.animate([{ transform: 'scale(.6) translateX(20px)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { bubble.hidden = true; }, 3200);
 }
 function petLines() {
@@ -421,5 +432,10 @@ if (location.hash.startsWith('#import=')) {
 const secTimer = setInterval(tick, 1000);
 const fullTimer = setInterval(() => { renderNext(); renderCal(); renderMob(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
+  /* Khi có bản mới, tự tải lại một lần để dùng ngay giao diện mới */
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then(r => r.update && r.update()).catch(() => {}); });
+}
 })();
