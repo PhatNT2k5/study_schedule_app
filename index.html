@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thời khóa biểu FAP</title>
+<meta name="description" content="Xem nhanh thời khóa biểu FAP (Đại học FPT) trên laptop và Android.">
+<meta name="theme-color" content="#eeeeec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="bgc" viewBox="0 0 1100 1100" aria-hidden="true">
+  <g fill="none" stroke="currentColor"><circle cx="550" cy="550" r="230"/><circle cx="550" cy="550" r="330"/><circle cx="550" cy="550" r="430" stroke-dasharray="2 10"/><circle cx="550" cy="550" r="520"/><path d="M550 0V140M550 960V1100M0 550H140M960 550H1100"/></g>
+  <g id="ticks" stroke="currentColor"></g>
+</svg>
+<div class="rail l" aria-hidden="true"><div class="pix"></div><div class="tgt"></div><div class="pix"></div></div>
+<div class="rail r" aria-hidden="true"><div class="pix"></div><div class="tgt"></div><div class="pix"></div></div>
+
+<main class="page">
+  <header class="hdr">
+    <div class="sys">
+      <div class="sysrow"><b>STUDENT SYSTEM / FAP</b><span class="slash">///</span></div>
+      <div class="meta mono">SRC fap.fpt.edu.vn<br><span id="syncLine">SYNC —</span></div>
+    </div>
+    <div class="ttl"><h1>Thời khóa biểu</h1><div class="tline" aria-hidden="true"><i></i><span class="px" id="termTag">FAP</span><i></i></div></div>
+    <div class="me">
+      <b id="meName">SINH VIÊN</b><span class="id" id="meId">— — —</span>
+    </div>
+    <div class="acts">
+      <button class="hbtn" id="installBtn" hidden><span class="px">INSTALL</span> Cài app</button>
+      <button class="hbtn pri" id="updBtn"><span aria-hidden="true">⟳</span> Cập nhật</button>
+    </div>
+  </header>
+
+  <section class="mod next brk" aria-label="Buổi học tiếp theo">
+    <div class="ntab" id="nTab">BUỔI HỌC TIẾP THEO <span>///</span></div>
+    <div class="nbody">
+      <div class="ninfo">
+        <div class="ncode" id="nCode"></div>
+        <div class="nname" id="nName"></div>
+        <div class="nfacts" id="nFacts"></div>
+        <div class="nthen" id="nThen"></div>
+      </div>
+      <div class="nviz">
+        <div class="nsess"><span class="px">NEXT SESSION</span><span class="bar"><i id="nBar"></i></span></div>
+        <svg class="ret" viewBox="0 0 260 260" aria-hidden="true">
+          <defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs>
+          <g fill="none" stroke="currentColor" stroke-width="1"><circle cx="130" cy="130" r="124" opacity=".5"/><circle cx="130" cy="130" r="102" opacity=".7"/><circle cx="130" cy="130" r="84" stroke-dasharray="3 6"/><path d="M0 130H44M216 130H260" stroke-dasharray="5 5"/></g>
+          <g id="rticks" stroke="currentColor" stroke-width="2"></g>
+          <g fill="none" stroke="var(--ink)" stroke-width="5"><path d="M52 74V52H74M186 52H208V74M52 186V208H74M186 208H208V186"/></g>
+          <g fill="none" stroke="var(--ink)" stroke-width="1.5"><rect x="38" y="84" width="10" height="10"/><path d="M38 84l10 10M48 84l-10 10"/><rect x="212" y="84" width="10" height="10"/><path d="M212 84l10 10M222 84l-10 10"/><rect x="38" y="168" width="10" height="10"/><path d="M38 168l10 10M48 168l-10 10"/><rect x="212" y="168" width="10" height="10"/><path d="M212 168l10 10M222 168l-10 10"/></g>
+          <g class="pet"><g transform="translate(62 50) scale(.68)">
+            <path d="M30 200V92Q30 44 66 34L58 6 92 28Q100 27 108 28L142 6 134 34Q170 44 170 92V200q-17.5 18-35 0q-17.5 18-35 0q-17.5 18-35 0q-17.5 18-35 0Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 6" transform="translate(-9 -11) scale(1.09)"/>
+            <path d="M30 200V92Q30 44 66 34L58 6 92 28Q100 27 108 28L142 6 134 34Q170 44 170 92V200q-17.5 18-35 0q-17.5 18-35 0q-17.5 18-35 0q-17.5 18-35 0Z" fill="url(#gb)"/>
+            <rect x="46" y="58" width="108" height="74" rx="36" fill="#262626"/>
+            <g class="eyes" id="eyes"><rect x="72" y="80" width="13" height="30" rx="6.5" fill="#fff"/><rect x="115" y="80" width="13" height="30" rx="6.5" fill="#fff"/></g>
+            <path d="M93 113h14l-7 8z" fill="#fff"/>
+          </g></g>
+        </svg>
+        <div class="wdots" id="wdots" role="group" aria-label="Chọn tuần"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wsel">
+    <div class="ctrl" id="ctrl" role="group" aria-label="Chọn tuần"></div>
+    <div class="wlab"><b id="wTitle"></b><span class="slash">///</span></div>
+  </div>
+
+  <section class="cal" aria-label="Lịch học tuần">
+    <div class="cgrid" id="cHead"></div>
+    <div class="cgrid" id="cBody"></div>
+  </section>
+
+  <section class="mob" aria-label="Lịch theo ngày">
+    <div class="dstrip" id="dStrip"></div>
+    <div class="dlab" id="dLab"></div>
+    <div id="dList"></div>
+  </section>
+
+  <div class="status">
+    <div class="legend"><span><i></i>Học offline</span><span><i class="on"></i>Học online</span><span><i class="ex"></i>Lịch thi</span></div>
+    <div class="score"><div class="chk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sbar" id="sBar"></div></div>
+  </div>
+
+  <footer class="foot"><span id="footNote">Dữ liệu chỉ lưu trong trình duyệt của bạn.</span><a href="https://fap.fpt.edu.vn/WeeklyTimetable" target="_blank" rel="noopener">Mở FAP →</a></footer>
+</main>
+
+<aside class="det" id="det" hidden aria-live="polite"><div class="dt"><span class="px">SESSION // CHI TIẾT</span><button id="detX" aria-label="Đóng">✕</button></div><div id="detB"></div></aside>
+
+<dialog class="upd brk" id="upd" aria-labelledby="updT">
+  <div class="dt"><span class="px" id="updT">SYNC // CẬP NHẬT TỪ FAP</span><button id="updX" aria-label="Đóng">✕</button></div>
+  <ol class="steps">
+    <li>
+      <b>Cài nút "Lấy TKB" một lần</b>
+      <p class="desk">Kéo nút bên dưới thả lên thanh dấu trang (Ctrl+Shift+B để hiện thanh này).</p>
+      <p class="andr">Trên Android: bấm "Sao chép mã", tạo một dấu trang bất kỳ, sửa tên thành <code>LayTKB</code> và dán mã vào ô URL.</p>
+      <div class="bmrow"><a class="bm" id="bmLink" href="#" draggable="true">⟳ Lấy TKB</a><button class="hbtn" id="bmCopy">Sao chép mã</button></div>
+    </li>
+    <li>
+      <b>Mở FAP và đăng nhập</b>
+      <p>Đăng nhập bằng tài khoản của bạn như bình thường.</p>
+      <a class="hbtn pri" href="https://fap.fpt.edu.vn/WeeklyTimetable" target="_blank" rel="noopener">Mở FAP ↗</a>
+    </li>
+    <li>
+      <b>Bấm "Lấy TKB" khi đang ở FAP</b>
+      <p>Laptop: bấm nút trên thanh dấu trang. Android: gõ <code>LayTKB</code> vào thanh địa chỉ rồi chọn dấu trang đó. App sẽ quét các tuần có lịch và tự mở lại với dữ liệu mới.</p>
+    </li>
+  </ol>
+  <details class="alt">
+    <summary>Cách dự phòng nếu nút không chạy</summary>
+    <p>Trên laptop, ở trang FAP nhấn F12 → tab Console, gõ <code>allow pasting</code> nếu Chrome yêu cầu, dán mã đã sao chép rồi Enter.</p>
+    <p>Hoặc dán dữ liệu đã xuất vào ô dưới đây:</p>
+    <textarea id="pasteBox" rows="3" placeholder="Dán liên kết hoặc mã dữ liệu…"></textarea>
+    <button class="hbtn" id="pasteBtn">Nhập dữ liệu</button>
+  </details>
+  <p class="priv">Dữ liệu chỉ lưu trên thiết bị này, không gửi đi đâu. Mỗi thiết bị cập nhật riêng.</p>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
