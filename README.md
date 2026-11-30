@@ -5,7 +5,7 @@ Web app (PWA) xem nhanh thời khóa biểu FAP của Đại học FPT, cài đ�
 - **Buổi tiếp theo**: đếm ngược theo giây, phòng, giảng viên.
 - **Lịch tuần**: 7 cột theo đúng giờ trên laptop/tablet; trên điện thoại chuyển thành thanh chọn ngày + timeline.
 - Phân biệt **học offline** (viền đen), **học online** (sọc chéo), **lịch thi** (nền đen). Bấm vào buổi để xem chi tiết.
-- Chạy được khi không có mạng (service worker).
+- **Chạy offline hoàn toàn** sau lần mở đầu tiên: giao diện, font, icon và lịch đã lưu đều nằm trên máy. Chỉ cần mạng khi lấy lịch mới từ FAP.
 
 ## Deploy lên Vercel
 
@@ -49,8 +49,9 @@ Cập nhật trên laptop, rồi trong app bấm **Cập nhật → Sang máy kh
 | `index.html` | Bố cục trang |
 | `styles.css` | Giao diện HUD |
 | `app.js` | Hiển thị, đếm ngược, chuyển tuần, nhập dữ liệu, bộ quét FAP (`SCRAPER`) |
-| `sw.js` | Service worker (offline). Tăng `VERSION` khi sửa giao diện |
+| `sw.js` | Service worker (offline): trang và code lấy mạng trước nhưng quá 3 giây thì dùng bản đã lưu; font/icon lấy từ bộ nhớ. Tăng `VERSION` khi sửa code |
 | `manifest.webmanifest`, `icons/` | Thông tin cài đặt PWA |
+| `fonts/`, `fonts.css` | Font tự host (Lexend Exa, Be Vietnam Pro, JetBrains Mono, Silkscreen; SIL OFL 1.1, qua Fontsource) |
 | `vendor/qrcode.js` | Thư viện tạo mã QR (qrcode-generator 1.4.4, MIT) |
 | `vercel.json` | Header cache cho Vercel |
 

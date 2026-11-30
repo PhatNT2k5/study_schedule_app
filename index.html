@@ -10,10 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/v2-favicon-48.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/v2-apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="fonts.css?v=6">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <svg class="bgc" viewBox="0 0 1100 1100" aria-hidden="true">
@@ -34,6 +32,7 @@
       <b id="meName">SINH VIÊN</b><span class="id" id="meId">— — —</span>
     </div>
     <div class="acts">
+      <span class="offb" id="offBadge" hidden title="Không có mạng, đang dùng dữ liệu đã lưu"><i></i>OFFLINE</span>
       <button class="hbtn" id="installBtn" hidden><span class="px">INSTALL</span> Cài app</button>
       <button class="hbtn pri" id="updBtn"><span aria-hidden="true">⟳</span> Cập nhật</button>
     </div>
@@ -155,6 +154,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

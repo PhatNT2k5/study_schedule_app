@@ -262,7 +262,7 @@ const showTab = t => {
 };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 const openUpd = (tab) => { $('pwaNote').hidden = !standalone(); $('copyOk').hidden = true; showTab(tab === 'move' ? 'move' : 'fap'); if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
-$('updBtn').onclick = () => openUpd();
+$('updBtn').onclick = () => { openUpd(); if (!navigator.onLine) toast('Đang offline. Xem lịch vẫn được, nhưng cần mạng để lấy lịch mới từ FAP.'); };
 $('updX').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
 
 /* ---------- Chuyển dữ liệu giữa các máy (link / QR, nén) ---------- */
@@ -421,6 +421,11 @@ window.addEventListener('pointermove', e => {
 document.addEventListener('pointerleave', () => { eyesEl.style.transform = ''; });
 
 function renderAll() { renderHeader(); renderNext(); renderWeekbar(); renderCal(); renderMob(); renderStatus(); }
+
+/* ---------- Trạng thái mạng ---------- */
+const netState = () => { $('offBadge').hidden = navigator.onLine; };
+window.addEventListener('online', netState); window.addEventListener('offline', netState);
+netState();
 
 /* ---------- Khởi động ---------- */
 build();
