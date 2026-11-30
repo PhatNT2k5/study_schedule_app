@@ -102,8 +102,6 @@ const kind = r => r.x ? 'Lịch thi' : r.m === 'Online' ? 'Học online' : 'Họ
 const cls = r => r.x ? 'ex' : r.m === 'Online' ? 'on' : '';
 const hms = ms => { const s = Math.max(0, Math.floor(ms / 1e3)); return p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60); };
 const cdown = ms => ms >= 48 * 36e5 ? Math.floor(ms / 864e5) + ' NGÀY ' + p2(Math.floor(ms % 864e5 / 36e5)) + ' GIỜ' : hms(ms);
-const EYES = '<rect x="72" y="80" width="13" height="30" rx="6.5" fill="#fff"/><rect x="115" y="80" width="13" height="30" rx="6.5" fill="#fff"/>';
-const SLEEP = '<rect x="70" y="94" width="18" height="4" rx="2" fill="#fff"/><rect x="112" y="94" width="18" height="4" rx="2" fill="#fff"/>';
 
 /* ---------- Trang trí ---------- */
 (() => {
@@ -134,7 +132,7 @@ function renderNext() {
   const n = Date.now(); const up = R.filter(r => r.t1 > n);
   if (!up.length) {
     nextItem = null;
-    $('eyes').innerHTML = SLEEP; $('nBar').style.width = '0';
+    $('pet').classList.add('sleep'); $('nBar').style.width = '0';
     $('nFacts').innerHTML = ''; $('nThen').innerHTML = '';
     if (!DATA) {
       $('nTab').innerHTML = 'CHƯA CÓ DỮ LIỆU <span>///</span>'; $('nCode').textContent = 'NO DATA'; $('nName').textContent = 'Thiết bị này chưa có thời khóa biểu.';
@@ -144,7 +142,7 @@ function renderNext() {
     }
     return;
   }
-  $('eyes').innerHTML = EYES;
+  $('pet').classList.remove('sleep');
   const r = nextItem = up[0]; const live = r.t0 <= n;
   $('nTab').innerHTML = (live ? 'ĐANG DIỄN RA' : r.x ? 'LỊCH THI TIẾP THEO' : 'BUỔI HỌC TIẾP THEO') + ' <span>///</span>';
   $('nCode').textContent = r.c;

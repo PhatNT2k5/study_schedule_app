@@ -1,7 +1,7 @@
 /* Service worker: app chạy được khi không có mạng.
    Tăng VERSION mỗi khi sửa giao diện để người dùng nhận bản mới. */
-const VERSION = 'tkb-v2';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js'];
+const VERSION = 'tkb-v3';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/favicon-48.png', 'icons/pet.png', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
