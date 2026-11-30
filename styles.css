@@ -233,3 +233,26 @@ dialog.upd::backdrop{background:color-mix(in srgb,var(--bg) 70%,transparent);bac
 .acts .hbtn{flex:1 1 0;justify-content:center;min-height:40px}
 .nfacts small{font-size:13px}
 }
+/* update dialog v2 */
+.utabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid var(--bd);border-radius:99px;padding:4px;margin:10px 0 4px}
+.utabs button{border:0;background:none;border-radius:99px;min-height:38px;font:600 14px 'Be Vietnam Pro',sans-serif;cursor:pointer;color:var(--ink)}
+.utabs button[aria-selected=true]{background:var(--ink);color:var(--surf)}
+.pwa-note{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--ink);font-size:14px;border-radius:4px}
+.sub{margin:10px 0 6px;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.sub li{padding:0;border:0}
+.sub li::before{display:none}
+.steps .sub li{padding:0;border:0;counter-increment:none}
+.codebox{margin-top:6px;font-size:13px}
+.codebox summary{cursor:pointer;color:var(--mute)}
+.codebox textarea{width:100%;margin-top:6px;font:12px/1.3 'JetBrains Mono',monospace;border:1.5px solid var(--bd);border-radius:4px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.okmark{font:700 14px 'JetBrains Mono',monospace}
+.lead{font-size:15px;margin:12px 0}
+.move{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:start}
+.qr{background:#fff;padding:10px;margin:6px}
+.qr svg{display:block;width:100%;height:auto}
+.mv b{font-size:16px}
+.mv p{margin:6px 0 10px;font-size:14px;color:var(--mute)}
+.mv .warn{font-size:13px;margin-top:12px}
+@media(max-width:520px){.move{grid-template-columns:1fr}.qr{max-width:240px;margin:6px auto}}
+.steps .sub b,.steps p b,.pwa-note b{display:inline;font-size:inherit}
+.mv p b{font-size:inherit}

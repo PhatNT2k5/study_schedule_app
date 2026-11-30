@@ -33,6 +33,10 @@ FAP đăng nhập qua FeID và không cho trang khác đọc dữ liệu, nên a
 
 Nếu dấu trang không chạy: ở trang FAP nhấn F12 → Console, dán mã đã sao chép rồi Enter.
 
+### Chuyển lịch sang điện thoại (không cần dấu trang)
+
+Cập nhật trên laptop, rồi trong app bấm **Cập nhật → Sang máy khác**. Quét mã QR bằng camera điện thoại (hoặc gửi link qua Zalo/Messenger cho chính bạn), mở bằng Chrome là lịch được nhập vào app. Dữ liệu được nén (deflate) và nằm trong phần `#` của link.
+
 ## Quyền riêng tư
 
 - Repo **không** chứa dữ liệu cá nhân nào.
@@ -47,6 +51,7 @@ Nếu dấu trang không chạy: ở trang FAP nhấn F12 → Console, dán mã 
 | `app.js` | Hiển thị, đếm ngược, chuyển tuần, nhập dữ liệu, bộ quét FAP (`SCRAPER`) |
 | `sw.js` | Service worker (offline). Tăng `VERSION` khi sửa giao diện |
 | `manifest.webmanifest`, `icons/` | Thông tin cài đặt PWA |
+| `vendor/qrcode.js` | Thư viện tạo mã QR (qrcode-generator 1.4.4, MIT) |
 | `vercel.json` | Header cache cho Vercel |
 
 Khi FAP đổi cấu trúc trang, chỉ cần sửa hàm `SCRAPER` trong `app.js`. Hàm này được chuyển thành bookmarklet nên không dùng biến ngoài, không dùng ký tự `%`, và mỗi lệnh kết thúc bằng `;`. Sau khi sửa, bấm **Cập nhật** trong app để lấy lại dấu trang mới.

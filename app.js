@@ -138,7 +138,7 @@ function renderNext() {
     $('nFacts').innerHTML = ''; $('nThen').innerHTML = '';
     if (!DATA) {
       $('nTab').innerHTML = 'CHƯA CÓ DỮ LIỆU <span>///</span>'; $('nCode').textContent = 'NO DATA'; $('nName').textContent = 'Thiết bị này chưa có thời khóa biểu.';
-      $('nThen').innerHTML = '<div class="nempty"><p>Bấm cập nhật, đăng nhập FAP, rồi bấm "Lấy TKB". App sẽ tự quét các tuần có lịch.</p><button class="hbtn pri" data-upd="1">⟳ Cập nhật từ FAP</button></div>';
+      $('nThen').innerHTML = '<div class="nempty"><p>Bấm cập nhật, đăng nhập FAP, rồi bấm "Lấy TKB". App sẽ tự quét các tuần có lịch.</p><div class="bmrow"><button class="hbtn pri" data-upd="fap">⟳ Cập nhật từ FAP</button><button class="hbtn" data-upd="move">⇄ Nhận từ máy khác</button></div></div>';
     } else {
       $('nTab').innerHTML = 'HẾT LỊCH ĐÃ LƯU <span>///</span>'; $('nCode').textContent = 'STANDBY'; $('nName').textContent = 'Không còn buổi nào sau ' + dm(R[R.length - 1].d) + '. Cập nhật để xem lịch mới.';
     }
@@ -239,22 +239,95 @@ const bmHref = 'javascript:' + encodeURIComponent(scraperSrc);
 const bmCopy = 'javascript:' + scraperSrc.replace(/\n\s*/g, ' ');
 $('bmLink').href = bmHref;
 $('bmLink').addEventListener('click', e => { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang, rồi bấm nó khi đang ở trang FAP.'); });
-$('bmCopy').onclick = async () => { try { await navigator.clipboard.writeText(bmCopy); toast('Đã sao chép mã dấu trang.'); } catch (e) { $('pasteBox').value = bmCopy; $('pasteBox').closest('details').open = true; toast('Không sao chép tự động được, mã đã hiện trong ô bên dưới.'); } };
+$('bmText').value = bmCopy;
+$('bmText').addEventListener('focus', e => e.target.select());
 const dlg = $('upd');
-const openUpd = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
-$('updBtn').onclick = openUpd;
+
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  try {
+    const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+    (dlg.open ? dlg : document.body).appendChild(t); t.select(); t.setSelectionRange(0, txt.length);
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch (e) { return false; }
+}
+$('bmCopy').onclick = async () => {
+  if (await copyText(bmCopy)) { $('copyOk').hidden = false; toast('Đã sao chép mã. Giờ tạo dấu trang LayTKB trong Chrome và dán vào ô URL.'); }
+  else { $('bmText').closest('details').open = true; $('bmText').focus(); toast('Không sao chép tự động được. Giữ vào ô mã bên dưới để chọn tất cả rồi sao chép.'); }
+};
+
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const showTab = t => {
+  $('tabFap').setAttribute('aria-selected', String(t === 'fap')); $('tabMove').setAttribute('aria-selected', String(t === 'move'));
+  $('paneFap').hidden = t !== 'fap'; $('paneMove').hidden = t !== 'move';
+  if (t === 'move') renderMove();
+};
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+const openUpd = (tab) => { $('pwaNote').hidden = !standalone(); $('copyOk').hidden = true; showTab(tab === 'move' ? 'move' : 'fap'); if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
+$('updBtn').onclick = () => openUpd();
 $('updX').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
 
-function importStr(raw) {
-  const s = raw.includes('#import=') ? raw.split('#import=')[1] : raw.trim();
-  let d; try { d = decode(s.trim()); } catch (e) { return toast('Dữ liệu không đọc được. Hãy bấm "Lấy TKB" lại trên FAP.'), false; }
-  if (!valid(d)) return toast('Dữ liệu không hợp lệ.'), false;
+/* ---------- Chuyển dữ liệu giữa các máy (link / QR, nén) ---------- */
+const b64u = bytes => { let bin = ''; bytes.forEach(x => { bin += String.fromCharCode(x); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), ch => ch.charCodeAt(0)); };
+const canZip = typeof CompressionStream === 'function';
+async function pack(d, fromDate) {
+  const items = d.items.filter(i => !fromDate || i.d >= fromDate);
+  const c = [2, d.at, (d.user && d.user.id) || '', (d.user && d.user.name) || '', d.weeks || 0, items.map(i => [i.d, i.s, i.x ? 1 : 0, i.c, i.g || '', i.a, i.b, i.m === 'Online' ? 1 : 0, i.r || '', i.l || '', i.at || ''])];
+  const raw = new TextEncoder().encode(JSON.stringify(c));
+  const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  return 'z.' + b64u(z);
+}
+async function unpack(s) {
+  const txt = await new Response(new Blob([unb64u(s.slice(2))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  const c = JSON.parse(txt);
+  if (!Array.isArray(c) || c[0] !== 2 || !Array.isArray(c[5])) throw new Error('format');
+  return { v: 1, at: c[1], user: { id: c[2], name: c[3] }, weeks: c[4], items: c[5].map(a => ({ d: a[0], s: a[1], x: a[2], c: a[3], g: a[4], a: a[5], b: a[6], m: a[7] ? 'Online' : 'Offline', r: a[8], l: a[9], at: a[10] })) };
+}
+const decodeAny = s => s.startsWith('z.') ? unpack(s) : Promise.resolve().then(() => decode(s));
+
+let qrLoad = null;
+const loadQR = () => qrLoad || (qrLoad = new Promise((res, rej) => { if (window.qrcode) return res(window.qrcode); const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = () => res(window.qrcode); sc.onerror = rej; document.head.appendChild(sc); }));
+const QR_MAX = 2300;
+let moveLink = '';
+async function renderMove() {
+  const box = $('moveBox');
+  if (!DATA) { box.innerHTML = '<div class="empty"><span class="px">NO DATA</span><br>Máy này chưa có lịch. Hãy lấy từ FAP trước, hoặc mở link/QR được chuyển từ máy khác.</div>'; return; }
+  if (!canZip) { box.innerHTML = '<div class="empty">Trình duyệt này không hỗ trợ nén dữ liệu. Hãy cập nhật Chrome.</div>'; return; }
+  box.innerHTML = '<div class="empty">Đang tạo mã…</div>';
+  try {
+    moveLink = APP + '#import=' + await pack(DATA);
+    let qrLink = moveLink, partial = false;
+    if (qrLink.length > QR_MAX) { qrLink = APP + '#import=' + await pack(DATA, plus(curWeek(), -7)); partial = true; }
+    let qrHtml = '';
+    if (qrLink.length <= QR_MAX) {
+      const qrcode = await loadQR(); const q = qrcode(0, 'L'); q.addData(qrLink, 'Byte'); q.make();
+      qrHtml = '<div class="qr brk">' + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'Mã QR chứa lịch học' }) + '</div>';
+    }
+    const n = DATA.items.length;
+    box.innerHTML = (qrHtml || '<div class="empty">Lịch quá dài để làm mã QR. Dùng nút gửi link bên cạnh.</div>') +
+      '<div class="mv"><b>Quét bằng camera điện thoại</b><p>Mở link hiện ra bằng <b>Chrome</b>. App sẽ tự nhập ' + (partial ? 'lịch từ tuần trước trở đi' : n + ' buổi') + ', lấy lúc ' + esc(fmtAt(DATA.at)) + '.</p>' +
+      '<p>Không quét được? Gửi link qua Zalo/Messenger cho chính bạn rồi mở trên điện thoại.</p>' +
+      '<div class="bmrow"><button class="hbtn pri" id="mvCopy">Sao chép link</button>' + (navigator.share ? '<button class="hbtn" id="mvShare">Chia sẻ…</button>' : '') + '</div>' +
+      '<p class="warn">Link và mã QR này chứa lịch học của bạn. Đừng đăng công khai.</p></div>';
+    $('mvCopy').onclick = async () => toast(await copyText(moveLink) ? 'Đã sao chép link chuyển lịch.' : 'Không sao chép được link.');
+    if ($('mvShare')) $('mvShare').onclick = async () => { try { await navigator.share({ title: 'Thời khóa biểu FAP', url: moveLink }); } catch (e) {} };
+  } catch (e) { box.innerHTML = '<div class="empty">Không tạo được mã chuyển lịch.</div>'; }
+}
+
+async function importStr(raw) {
+  const s = (raw.includes('#import=') ? raw.split('#import=')[1] : raw).trim();
+  if (!s) return false;
+  let d; try { d = await decodeAny(s); } catch (e) { toast('Dữ liệu không đọc được. Hãy lấy lại từ FAP hoặc tạo lại link.'); return false; }
+  if (!valid(d)) { toast('Dữ liệu không hợp lệ.'); return false; }
+  if (DATA && DATA.at > d.at && !confirmOlder(d)) return false;
   const prev = DATA ? DATA.items.length : 0;
   DATA = d; save(d); build(); renderAll();
-  toast('Đã cập nhật ' + d.items.length + ' buổi' + (d.weeks ? ' trong ' + d.weeks + ' tuần' : '') + (prev ? ' (trước đó ' + prev + ')' : '') + '.');
+  toast('Đã cập nhật ' + d.items.length + ' buổi' + (d.weeks ? ' trong ' + d.weeks + ' tuần' : '') + (prev ? ' (trước đó ' + prev + ')' : '') + '. Lấy lúc ' + fmtAt(d.at) + '.');
   return true;
 }
-$('pasteBtn').onclick = () => { if (importStr($('pasteBox').value)) { $('pasteBox').value = ''; dlg.close && dlg.close(); } };
+function confirmOlder(d) { return window.confirm('Lịch trong link (' + fmtAt(d.at) + ') cũ hơn lịch đang có (' + fmtAt(DATA.at) + '). Vẫn thay bằng lịch cũ hơn?'); }
+$('pasteBtn').onclick = async () => { if (await importStr($('pasteBox').value)) { $('pasteBox').value = ''; dlg.close && dlg.close(); } };
 
 let toastTimer;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200); }
@@ -262,7 +335,7 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = fals
 /* ---------- Sự kiện ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-w],[data-s],[data-i],[data-d],[data-upd]'); if (!b) return;
-  if (b.dataset.upd) openUpd();
+  if (b.dataset.upd) openUpd(b.dataset.upd);
   else if (b.dataset.w) go(b.dataset.w);
   else if (b.dataset.s) go(WEEKS[WEEKS.indexOf(sel) + Number(b.dataset.s)]);
   else if (b.dataset.i) openDet(R[Number(b.dataset.i)]);

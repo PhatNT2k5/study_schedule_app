@@ -96,32 +96,60 @@
 <aside class="det" id="det" hidden aria-live="polite"><div class="dt"><span class="px">SESSION // CHI TIẾT</span><button id="detX" aria-label="Đóng">✕</button></div><div id="detB"></div></aside>
 
 <dialog class="upd brk" id="upd" aria-labelledby="updT">
-  <div class="dt"><span class="px" id="updT">SYNC // CẬP NHẬT TỪ FAP</span><button id="updX" aria-label="Đóng">✕</button></div>
-  <ol class="steps">
-    <li>
-      <b>Cài nút "Lấy TKB" một lần</b>
-      <p class="desk">Kéo nút bên dưới thả lên thanh dấu trang (Ctrl+Shift+B để hiện thanh này).</p>
-      <p class="andr">Trên Android: bấm "Sao chép mã", tạo một dấu trang bất kỳ, sửa tên thành <code>LayTKB</code> và dán mã vào ô URL.</p>
-      <div class="bmrow"><a class="bm" id="bmLink" href="#" draggable="true">⟳ Lấy TKB</a><button class="hbtn" id="bmCopy">Sao chép mã</button></div>
-    </li>
-    <li>
-      <b>Mở FAP và đăng nhập</b>
-      <p>Đăng nhập bằng tài khoản của bạn như bình thường.</p>
-      <a class="hbtn pri" href="https://fap.fpt.edu.vn/WeeklyTimetable" target="_blank" rel="noopener">Mở FAP ↗</a>
-    </li>
-    <li>
-      <b>Bấm "Lấy TKB" khi đang ở FAP</b>
-      <p>Laptop: bấm nút trên thanh dấu trang. Android: gõ <code>LayTKB</code> vào thanh địa chỉ rồi chọn dấu trang đó. App sẽ quét các tuần có lịch và tự mở lại với dữ liệu mới.</p>
-    </li>
-  </ol>
-  <details class="alt">
-    <summary>Cách dự phòng nếu nút không chạy</summary>
-    <p>Trên laptop, ở trang FAP nhấn F12 → tab Console, gõ <code>allow pasting</code> nếu Chrome yêu cầu, dán mã đã sao chép rồi Enter.</p>
-    <p>Hoặc dán dữ liệu đã xuất vào ô dưới đây:</p>
-    <textarea id="pasteBox" rows="3" placeholder="Dán liên kết hoặc mã dữ liệu…"></textarea>
-    <button class="hbtn" id="pasteBtn">Nhập dữ liệu</button>
-  </details>
-  <p class="priv">Dữ liệu chỉ lưu trên thiết bị này, không gửi đi đâu. Mỗi thiết bị cập nhật riêng.</p>
+  <div class="dt"><span class="px" id="updT">SYNC // CẬP NHẬT</span><button id="updX" aria-label="Đóng">✕</button></div>
+  <div class="utabs" role="tablist">
+    <button role="tab" id="tabFap" aria-selected="true" data-tab="fap">Lấy từ FAP</button>
+    <button role="tab" id="tabMove" aria-selected="false" data-tab="move">Sang máy khác</button>
+  </div>
+
+  <div class="upane" id="paneFap">
+    <p class="pwa-note" id="pwaNote" hidden>Bạn đang ở trong app đã cài. Các bước dưới đây làm trong <b>trình duyệt Chrome</b>, vì app không có thanh dấu trang.</p>
+    <ol class="steps">
+      <li class="desk">
+        <b>Cài nút "Lấy TKB" một lần</b>
+        <p>Kéo nút bên dưới thả lên thanh dấu trang (Ctrl+Shift+B để hiện thanh này).</p>
+        <div class="bmrow"><a class="bm" id="bmLink" href="#" draggable="true">⟳ Lấy TKB</a></div>
+      </li>
+      <li class="andr">
+        <b>Tạo dấu trang "LayTKB" một lần</b>
+        <div class="bmrow"><button class="hbtn pri" id="bmCopy">Sao chép mã</button><span class="okmark" id="copyOk" hidden>✓ Đã sao chép</span></div>
+        <ol class="sub">
+          <li>Mở <b>Chrome</b>, vào trang bất kỳ (ví dụ chính trang này).</li>
+          <li>Bấm <b>⋮</b> (góc trên bên phải) → bấm <b>☆</b> để lưu dấu trang.</li>
+          <li>Bấm <b>⋮</b> lần nữa → bấm <b>★</b> (giờ đã tô đen) để mở màn hình <b>Chỉnh sửa dấu trang</b>.</li>
+          <li>Ô <b>Tên</b>: xóa hết, gõ <code>LayTKB</code>.</li>
+          <li>Ô <b>URL</b>: giữ để chọn tất cả, xóa, rồi <b>Dán</b> mã vừa sao chép.</li>
+          <li>Bấm mũi tên quay lại để lưu.</li>
+        </ol>
+        <details class="codebox"><summary>Không dán được? Xem mã để tự chọn và sao chép</summary><textarea id="bmText" rows="4" readonly></textarea></details>
+      </li>
+      <li>
+        <b>Mở FAP và đăng nhập</b>
+        <p>Đăng nhập bằng tài khoản của bạn như bình thường.</p>
+        <a class="hbtn pri" href="https://fap.fpt.edu.vn/WeeklyTimetable" target="_blank" rel="noopener">Mở FAP ↗</a>
+      </li>
+      <li>
+        <b>Chạy "Lấy TKB" khi đang ở trang FAP</b>
+        <p class="desk">Bấm nút "Lấy TKB" trên thanh dấu trang.</p>
+        <p class="andr">Chạm vào thanh địa chỉ, gõ <code>LayTKB</code>, rồi chọn dòng có biểu tượng ngôi sao (dấu trang), không chọn dòng tìm kiếm.</p>
+        <p>Khung <code>[TKB]</code> hiện lên, quét xong sẽ tự mở lại app với lịch mới.</p>
+      </li>
+    </ol>
+    <details class="alt">
+      <summary>Cách dự phòng</summary>
+      <p>Trên laptop, ở trang FAP nhấn F12 → tab Console, gõ <code>allow pasting</code> nếu Chrome yêu cầu, dán mã (nút "Sao chép mã" trên điện thoại, hoặc chuột phải nút "Lấy TKB" → Sao chép địa chỉ liên kết) rồi Enter.</p>
+      <p>Hoặc dán link dữ liệu vào ô dưới đây:</p>
+      <textarea id="pasteBox" rows="3" placeholder="Dán link có #import=…"></textarea>
+      <button class="hbtn" id="pasteBtn">Nhập dữ liệu</button>
+    </details>
+  </div>
+
+  <div class="upane" id="paneMove" hidden>
+    <p class="lead">Cập nhật trên một máy (ví dụ laptop), rồi chuyển lịch sang máy kia mà không cần dấu trang.</p>
+    <div class="move" id="moveBox"></div>
+  </div>
+
+  <p class="priv">Dữ liệu chỉ lưu trên thiết bị, không gửi lên máy chủ nào.</p>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
