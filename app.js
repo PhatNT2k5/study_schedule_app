@@ -132,7 +132,7 @@ function renderNext() {
   const n = Date.now(); const up = R.filter(r => r.t1 > n);
   if (!up.length) {
     nextItem = null;
-    setSleep(true); $('nBar').style.width = '0';
+    setSleep(true); setBar(0);
     $('nFacts').innerHTML = ''; $('nThen').innerHTML = '';
     if (!DATA) {
       $('nTab').innerHTML = 'CHƯA CÓ DỮ LIỆU <span>///</span>'; $('nCode').textContent = 'NO DATA'; $('nName').textContent = 'Thiết bị này chưa có thời khóa biểu.';
@@ -152,13 +152,17 @@ function renderNext() {
   $('nThen').innerHTML = then.length ? '<span class="px">SAU ĐÓ</span>' + then.map(q => '<span>' + esc(rel(q.d)) + ' · ' + q.a + ' <b>' + esc(q.c) + '</b>' + (q.x ? ' (thi)' : '') + '</span>').join('') : '';
   tick();
 }
+/* Chỉ ghi vào DOM khi giá trị thật sự đổi, tránh vẽ lại không cần thiết */
+const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+let barVal = -1;
+const setBar = v => { v = Math.round(v * 100) / 100; if (v !== barVal) { barVal = v; $('nBar').style.transform = 'scaleX(' + v + ')'; } };
 function tick() {
   if (!nextItem) return; const n = Date.now(), r = nextItem;
   if (n >= r.t1) { renderAll(); return; }
   const live = r.t0 <= n; const lab = $('cLab'), val = $('cVal'); if (!lab) return;
-  lab.textContent = live ? 'Còn lại' : 'Bắt đầu sau'; val.textContent = cdown(live ? r.t1 - n : r.t0 - n);
+  setText(lab, live ? 'Còn lại' : 'Bắt đầu sau'); setText(val, cdown(live ? r.t1 - n : r.t0 - n));
   const p = live ? (n - r.t0) / (r.t1 - r.t0) : 1 - Math.min(1, (r.t0 - n) / (12 * 36e5));
-  $('nBar').style.width = Math.round(Math.max(.04, p) * 100) + '%';
+  setBar(Math.max(.04, p));
 }
 
 /* ---------- Chọn tuần ---------- */
@@ -227,9 +231,9 @@ function openDet(r) {
   selItem = r;
   $('detB').innerHTML = '<div class="dc">' + esc(r.c) + '</div><div class="dn">' + esc(r.x ? 'Thi ' + (NAME[r.c] || r.c) : (NAME[r.c] || '')) + '</div><dl>' +
     [['Loại', kind(r)], ['Ngày', DN[U(r.d).getUTCDay()] + ' ' + dm(r.d)], ['Giờ', r.a + ' – ' + r.b], ['Slot', String(r.s)], ['Phòng', room(r)], ['Giảng viên', r.l || '—'], ['Lớp', r.g || '—'], ['Điểm danh', r.at || '—']].map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>';
-  $('det').hidden = false; renderCal();
+  $('det').hidden = false; if (!phoneMQ.matches) renderCal();
 }
-$('detX').onclick = () => { $('det').hidden = true; selItem = null; renderCal(); };
+$('detX').onclick = () => { $('det').hidden = true; selItem = null; if (!phoneMQ.matches) renderCal(); };
 
 /* ---------- Cập nhật từ FAP ---------- */
 const scraperSrc = '(' + SCRAPER.toString() + ')(' + JSON.stringify(APP) + ');';
@@ -420,7 +424,11 @@ window.addEventListener('pointermove', e => {
 }, { passive: true });
 document.addEventListener('pointerleave', () => { eyesEl.style.transform = ''; });
 
-function renderAll() { renderHeader(); renderNext(); renderWeekbar(); renderCal(); renderMob(); renderStatus(); }
+/* Chỉ dựng phần đang hiển thị: lịch tuần trên laptop/tablet, lịch theo ngày trên điện thoại */
+const phoneMQ = matchMedia('(max-width: 759px)');
+const renderView = () => { if (phoneMQ.matches) renderMob(); else renderCal(); };
+phoneMQ.addEventListener ? phoneMQ.addEventListener('change', renderView) : phoneMQ.addListener(renderView);
+function renderAll() { renderHeader(); renderNext(); renderWeekbar(); renderView(); renderStatus(); }
 
 /* ---------- Trạng thái mạng ---------- */
 const netState = () => { $('offBadge').hidden = navigator.onLine; };
@@ -434,9 +442,20 @@ if (location.hash.startsWith('#import=')) {
   const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
   importStr(h);
 }
-const secTimer = setInterval(tick, 1000);
-const fullTimer = setInterval(() => { renderNext(); renderCal(); renderMob(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
+/* Đồng hồ chạy theo nhịp giây; tạm dừng khi app bị ẩn để đỡ tốn pin */
+let secTimer = null, fullTimer = null;
+function startTimers() {
+  stopTimers();
+  const align = 1000 - (Date.now() % 1000);
+  secTimer = setTimeout(function step() { tick(); secTimer = setTimeout(step, 1000 - (Date.now() % 1000)); }, align);
+  fullTimer = setInterval(() => { renderNext(); renderView(); }, 30000);
+}
+function stopTimers() { clearTimeout(secTimer); clearInterval(fullTimer); }
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('hid', document.hidden);
+  if (document.hidden) stopTimers(); else { renderAll(); startTimers(); }
+});
+startTimers();
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
   /* Khi có bản mới, tự tải lại một lần để dùng ngay giao diện mới */

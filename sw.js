@@ -1,6 +1,6 @@
 /* Service worker: app chạy được khi không có mạng.
    Tăng VERSION mỗi khi sửa code để người dùng nhận bản mới. */
-const VERSION = 'tkb-v6';
+const VERSION = 'tkb-v7';
 const SHELL = [
   './',
   'index.html',
