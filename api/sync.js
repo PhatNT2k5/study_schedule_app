@@ -4,8 +4,13 @@
    Lưu trữ: Upstash Redis (Vercel Marketplace). Biến môi trường được tự thêm khi kết nối database:
    KV_REST_API_URL + KV_REST_API_TOKEN (hoặc UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN). */
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+/* Tìm biến môi trường của Upstash, kể cả khi Vercel thêm tiền tố tùy chọn (ví dụ STORAGE_KV_REST_API_URL) */
+const ENV = process.env;
+const pick = re => { const k = Object.keys(ENV).filter(x => re.test(x) && ENV[x]).sort((a, b) => a.length - b.length)[0]; return k ? ENV[k] : ''; };
+const URL_ = pick(/(^|_)KV_REST_API_URL$/) || pick(/(^|_)UPSTASH_REDIS_REST_URL$/);
+const TOKEN = pick(/(^|_)KV_REST_API_TOKEN$/) || pick(/(^|_)UPSTASH_REDIS_REST_TOKEN$/);
+/* Chỉ trả về TÊN các biến liên quan (không bao giờ trả giá trị) để dễ kiểm tra cấu hình */
+const seenEnv = () => Object.keys(ENV).filter(k => /KV|REDIS|UPSTASH/i.test(k)).sort();
 const TTL = 180 * 24 * 3600;          /* tự xóa sau 180 ngày không đồng bộ */
 const MAX_BLOB = 256 * 1024;
 const ID_RE = /^[0-9a-f]{64}$/;
@@ -35,7 +40,7 @@ async function readBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-  if (!URL_ || !TOKEN) return send(res, 503, { error: 'not_configured' });
+  if (!URL_ || !TOKEN) return send(res, 503, { error: 'not_configured', env: seenEnv(), vercelEnv: ENV.VERCEL_ENV || '' });
   try {
     const q = new URL(req.url, 'http://x').searchParams;
     if (req.method === 'GET') {
