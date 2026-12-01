@@ -1,6 +1,6 @@
 /* Service worker: app chạy được khi không có mạng.
    Tăng VERSION mỗi khi sửa code để người dùng nhận bản mới. */
-const VERSION = 'tkb-v7';
+const VERSION = 'tkb-v8';
 const SHELL = [
   './',
   'index.html',
@@ -72,6 +72,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; /* API đồng bộ luôn đi thẳng ra mạng, không lưu cache */
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, 'index.html')); return; }
   if (/\/(fonts|icons|vendor)\//.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
   e.respondWith(networkFirst(req));

@@ -11,7 +11,7 @@
 <link rel="icon" href="icons/v2-favicon-48.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/v2-apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css?v=6">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <svg class="bgc" viewBox="0 0 1100 1100" aria-hidden="true">
@@ -34,6 +34,7 @@
     <div class="acts">
       <span class="offb" id="offBadge" hidden title="Không có mạng, đang dùng dữ liệu đã lưu"><i></i>OFFLINE</span>
       <button class="hbtn" id="installBtn" hidden><span class="px">INSTALL</span> Cài app</button>
+      <button class="hbtn setb" id="setBtn" data-st="off"><i class="sdot" aria-hidden="true"></i>⚙ Thiết lập</button>
       <button class="hbtn pri" id="updBtn"><span aria-hidden="true">⟳</span> Cập nhật</button>
     </div>
   </header>
@@ -155,8 +156,21 @@
   <p class="priv">Dữ liệu chỉ lưu trên thiết bị, không gửi lên máy chủ nào.</p>
 </dialog>
 
+<dialog class="upd brk" id="setDlg" aria-labelledby="setT">
+  <div class="dt"><span class="px" id="setT">SYSTEM // THIẾT LẬP</span><button id="setX" aria-label="Đóng">✕</button></div>
+  <section class="sec">
+    <h2 class="sech"><span class="px">01</span> Đồng bộ thiết bị</h2>
+    <div id="syncBox"></div>
+  </section>
+  <section class="sec">
+    <h2 class="sech"><span class="px">02</span> Check-in GPS</h2>
+    <div id="gpsBox"></div>
+  </section>
+  <p class="priv">Dữ liệu đồng bộ được mã hóa ngay trên máy bằng mã đồng bộ, máy chủ không đọc được.</p>
+</dialog>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

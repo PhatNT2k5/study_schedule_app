@@ -37,10 +37,36 @@ Nếu dấu trang không chạy: ở trang FAP nhấn F12 → Console, dán mã 
 
 Cập nhật trên laptop, rồi trong app bấm **Cập nhật → Sang máy khác**. Quét mã QR bằng camera điện thoại (hoặc gửi link qua Zalo/Messenger cho chính bạn), mở bằng Chrome là lịch được nhập vào app. Dữ liệu được nén (deflate) và nằm trong phần `#` của link.
 
+## Đồng bộ giữa laptop, điện thoại, tablet
+
+Trong app bấm **⚙ Thiết lập → Tạo mã đồng bộ** trên một máy, rồi trên các máy còn lại nhập mã đó (hoặc quét QR). Lịch, các lần check-in và địa điểm tự gộp giữa các máy mỗi khi mở app, sau khi cập nhật từ FAP, sau khi check-in và mỗi 5 phút khi đang mở.
+
+- Dữ liệu được **mã hóa AES-GCM ngay trên máy**, khóa sinh từ mã đồng bộ. Máy chủ chỉ giữ chuỗi đã mã hóa, không đọc được lịch.
+- Gộp: lịch lấy bản lấy từ FAP mới nhất; check-in và địa điểm lấy hợp của các máy.
+- Dữ liệu trên máy chủ tự xóa sau 180 ngày không đồng bộ.
+
+### Bật máy chủ đồng bộ (một lần)
+
+API `api/sync.js` chạy trên Vercel và lưu vào Upstash Redis (gói miễn phí đủ dùng):
+
+1. Vào project trên Vercel → tab **Storage** → **Create Database** → chọn **Upstash for Redis** (Marketplace) → tạo database (chọn vùng gần Việt Nam, ví dụ Singapore).
+2. Chọn **Connect Project** → chọn project `study_schedule_app`. Vercel tự thêm biến `KV_REST_API_URL` và `KV_REST_API_TOKEN`.
+3. Vào tab **Deployments** → bản mới nhất → **Redeploy**.
+
+Chưa làm bước này thì app vẫn chạy bình thường, chỉ báo "Máy chủ đồng bộ chưa được bật".
+
+## Check-in GPS
+
+**⚙ Thiết lập → Bật check-in GPS**. Khi bạn mở app trong khoảng 90 phút trước buổi học offline đầu tiên đến hết buổi cuối của ngày, app hỏi vị trí một lần. Nếu bạn ở trong bán kính 350 m quanh ĐH FPT TP.HCM (hoặc địa điểm bạn tự thêm), các buổi offline trong ngày kết thúc sau thời điểm đó được đánh dấu **◉ Đã tới trường**.
+
+- Đây là ghi nhận riêng của bạn, **tách biệt với điểm danh của FAP** (do giảng viên điểm danh), không ghi đè.
+- Web app chỉ lấy được vị trí khi đang mở trên màn hình, không theo dõi ngầm.
+- Không lưu tọa độ, chỉ lưu thời điểm có mặt ở trường.
+
 ## Quyền riêng tư
 
 - Repo **không** chứa dữ liệu cá nhân nào.
-- Dữ liệu lịch chỉ được chuyển từ tab FAP sang app qua phần `#` của đường dẫn (không gửi lên máy chủ), rồi lưu trong `localStorage` của trình duyệt. Mỗi thiết bị cập nhật riêng.
+- Dữ liệu lịch được chuyển từ tab FAP sang app qua phần `#` của đường dẫn, rồi lưu trong `localStorage`. Khi bật đồng bộ, chỉ bản đã mã hóa được gửi lên máy chủ.
 
 ## Cấu trúc
 
@@ -53,6 +79,7 @@ Cập nhật trên laptop, rồi trong app bấm **Cập nhật → Sang máy kh
 | `manifest.webmanifest`, `icons/` | Thông tin cài đặt PWA |
 | `fonts/`, `fonts.css` | Font tự host (Lexend Exa, Be Vietnam Pro, JetBrains Mono, Silkscreen; SIL OFL 1.1, qua Fontsource) |
 | `vendor/qrcode.js` | Thư viện tạo mã QR (qrcode-generator 1.4.4, MIT) |
+| `api/sync.js` | API đồng bộ (Vercel Function + Upstash Redis), chỉ lưu dữ liệu đã mã hóa |
 | `vercel.json` | Header cache cho Vercel |
 
 Khi FAP đổi cấu trúc trang, chỉ cần sửa hàm `SCRAPER` trong `app.js`. Hàm này được chuyển thành bookmarklet nên không dùng biến ngoài, không dùng ký tự `%`, và mỗi lệnh kết thúc bằng `;`. Sau khi sửa, bấm **Cập nhật** trong app để lấy lại dấu trang mới.
